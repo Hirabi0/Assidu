@@ -15,6 +15,13 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    buildTypes {
+        release {
+            // Même signature que la version de développement, pour se mettre à jour par-dessus sans rien perdre.
+            // Une publication sur le Play Store demandera une vraie clé.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
     buildFeatures { compose = true }
 }
 
