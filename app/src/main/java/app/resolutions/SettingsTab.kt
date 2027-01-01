@@ -32,6 +32,14 @@ fun SettingsTab(model: AppModel) = Column(
         StyleCard("Élégant", "Un cadran de montre, des tons sobres.", Style.ELEGANT, model)
         StyleCard("Jeu vidéo", "Des pixels, de l'XP et des niveaux à passer.", Style.GAME, model)
     }
+    SectionTitle("Rappels")
+    Column(Modifier.fillMaxWidth().panel().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        ReminderRow("Rappel quotidien", model.evening, default = 20 * 60) { model.remindEvening(it) }
+        Detail("Seulement s'il te reste des choses à cocher. Pour un rappel à part, modifie une résolution.")
+        if (model.evening != null || model.all.any { it.reminder != null || it.subs.any { sub -> sub.reminder != null } }) {
+            ReminderProblems()
+        }
+    }
     SectionTitle("Luminosité")
     Choice(
         listOf(Light.AUTO to "Auto", Light.LIGHT to "Clair", Light.DARK to "Sombre"), model.light,

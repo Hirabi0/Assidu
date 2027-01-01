@@ -319,8 +319,8 @@ private fun AmountDialog(sub: Sub, onClose: () -> Unit, onSave: (Double) -> Unit
                 singleLine = true,
             )
         },
-        confirmButton = { TextButton({ value?.let(onSave) }, enabled = value != null) { Text("Enregistrer") } },
-        dismissButton = { TextButton(onClose) { Text("Annuler") } },
+        confirmButton = { TextButton({ value?.let(onSave) }, enabled = value != null, colors = inkButton()) { Text("Enregistrer") } },
+        dismissButton = { TextButton(onClose, colors = inkButton()) { Text("Annuler") } },
     )
 }
 

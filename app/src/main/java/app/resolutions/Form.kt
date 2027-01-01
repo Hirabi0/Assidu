@@ -111,6 +111,7 @@ fun Form(model: AppModel, draft: Resolution) {
             if (draft.subs.isEmpty()) {
                 Text("Quels jours ?", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleLarge)
                 DayPicker(draft.weekdays) { set(draft.copy(weekdays = it)) }
+                ReminderRow("Me le rappeler", draft.reminder, default = 9 * 60) { set(draft.copy(reminder = it)) }
             }
 
             Text("Sous-résolutions", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleLarge)
@@ -155,8 +156,8 @@ private fun Confirm(title: String, text: String, action: String, onCancel: () ->
         onDismissRequest = onCancel,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { TextButton(onConfirm) { Text(action) } },
-        dismissButton = { TextButton(onCancel) { Text("Annuler") } },
+        confirmButton = { TextButton(onConfirm, colors = inkButton()) { Text(action) } },
+        dismissButton = { TextButton(onCancel, colors = inkButton()) { Text("Annuler") } },
     )
 
 @Composable
@@ -253,6 +254,9 @@ private fun SubFields(sub: Sub, showErrors: Boolean, onChange: (Sub) -> Unit, on
                     Icon(icon(R.drawable.plus), "Une fois de plus")
                 }
             }
+        }
+        if (sub.tracking == Tracking.DAYS || sub.tracking == Tracking.HABIT) {
+            ReminderRow("Me le rappeler", sub.reminder, default = 9 * 60) { onChange(sub.copy(reminder = it)) }
         }
     }
 }

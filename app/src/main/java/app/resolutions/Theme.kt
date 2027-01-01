@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.sp
 // Cadran argenté le jour, laque vert nuit le soir ; émeraude, grenat et bronze pour les principales.
 private val lightColors = lightColorScheme(
     primary = Color(0xFF17211E), onPrimary = Color(0xFFF7F9F8),
+    primaryContainer = Color(0xFFC9DDD5), onPrimaryContainer = Color(0xFF17211E),
     background = Color(0xFFE6EAE9), onBackground = Color(0xFF17211E),
     surface = Color(0xFFE6EAE9), onSurface = Color(0xFF17211E),
     onSurfaceVariant = Color(0xFF52605B),
@@ -46,6 +48,7 @@ private val lightColors = lightColorScheme(
 )
 private val darkColors = darkColorScheme(
     primary = Color(0xFFE6EEEB), onPrimary = Color(0xFF0C1614),
+    primaryContainer = Color(0xFF2F4A42), onPrimaryContainer = Color(0xFFE6EEEB),
     background = Color(0xFF0C1614), onBackground = Color(0xFFE6EEEB),
     surface = Color(0xFF0C1614), onSurface = Color(0xFFE6EEEB),
     onSurfaceVariant = Color(0xFF9DADA7),
@@ -59,6 +62,7 @@ private val darkColors = darkColorScheme(
 // Jeu vidéo : un monde de plein jour, et sa version de nuit.
 private val gameLight = lightColorScheme(
     primary = Color(0xFFFFC928), onPrimary = Color(0xFF1D1A3A),
+    primaryContainer = Color(0xFFFFC928), onPrimaryContainer = Color(0xFF1D1A3A),
     background = Color(0xFFA9DDF3), onBackground = Color(0xFF1D1A3A),
     surface = Color(0xFFA9DDF3), onSurface = Color(0xFF1D1A3A),
     onSurfaceVariant = Color(0xFF474468),
@@ -70,6 +74,7 @@ private val gameLight = lightColorScheme(
 )
 private val gameDark = darkColorScheme(
     primary = Color(0xFFFFC928), onPrimary = Color(0xFF1D1A3A),
+    primaryContainer = Color(0xFFFFC928), onPrimaryContainer = Color(0xFF1D1A3A),
     background = Color(0xFF1B1838), onBackground = Color(0xFFF3F1FF),
     surface = Color(0xFF1B1838), onSurface = Color(0xFFF3F1FF),
     onSurfaceVariant = Color(0xFFBBB6DF),
@@ -120,6 +125,10 @@ fun icon(@DrawableRes id: Int): Painter = painterResource(
         else -> id
     },
 )
+
+/** Bouton de texte à l'encre : le jaune du style jeu vidéo serait illisible sur fond clair. */
+@Composable
+fun inkButton() = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
 
 /** Contour épais du style jeu vidéo ; rien dans le style élégant. */
 @Composable

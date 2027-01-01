@@ -152,7 +152,7 @@ private fun DayHeader(model: AppModel) {
             )
             Detail(spoken(day).capital())
         }
-        if (day != model.today) TextButton({ model.day = model.today }) { Text("Aujourd'hui") }
+        if (day != model.today) TextButton({ model.day = model.today }, colors = inkButton()) { Text("Aujourd'hui") }
     }
 }
 

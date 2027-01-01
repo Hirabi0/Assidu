@@ -7,6 +7,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 class ModelTest {
     private val jan1 = LocalDate.of(2027, 1, 1).toEpochDay()
@@ -88,6 +89,37 @@ class ModelTest {
         assertEquals(Level(1, 49, 50), levelOf(49))
         assertEquals(Level(2, 0, 100), levelOf(50))
         assertEquals(Level(3, 10, 150), levelOf(160))
+    }
+
+    private fun at(day: Int, hour: Int, minute: Int = 0) = LocalDateTime.of(2027, 1, day, hour, minute)
+
+    @Test fun `le rappel tombe a son heure et seulement ses jours`() {
+        val all = listOf(main("a").copy(subs = listOf(habit("h", 1, 5).copy(reminder = 18 * 60))))
+        assertEquals(at(1, 18), nextReminder(all, null, at(1, 9)))
+        assertEquals(at(4, 18), nextReminder(all, null, at(1, 18)))
+    }
+
+    @Test fun `pas de rappel pour ce qui est deja coche`() {
+        val all = listOf(main("a").copy(days = setOf(jan1), reminder = 9 * 60, since = jan1))
+        assertEquals(at(2, 9), nextReminder(all, null, at(1, 8)))
+    }
+
+    @Test fun `le rappel quotidien attend un jour ou il reste quelque chose`() {
+        val all = listOf(main("a").copy(subs = listOf(habit("h", 3))))
+        assertEquals(at(6, 20), nextReminder(all, 20 * 60, at(1, 9)))
+        assertNull(nextReminder(all, null, at(1, 9)))
+        assertNull(nextReminder(emptyList(), 20 * 60, at(1, 9)))
+    }
+
+    @Test fun `le premier des rappels passe devant`() {
+        val all = listOf(main("a").copy(since = jan1, reminder = 21 * 60), main("b").copy(since = jan1, reminder = 7 * 60 + 5))
+        assertEquals(at(1, 7, 5), nextReminder(all, 20 * 60, at(1, 6)))
+        assertEquals(at(1, 20), nextReminder(all, 20 * 60, at(1, 7, 5)))
+    }
+
+    @Test fun `l'heure se lit en francais`() {
+        assertEquals("7 h 05", clock(425))
+        assertEquals("20 h", clock(1200))
     }
 
     @Test fun `les jours se lisent en clair`() {

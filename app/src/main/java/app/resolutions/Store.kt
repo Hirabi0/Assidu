@@ -1,6 +1,8 @@
 package app.resolutions
 
+import android.annotation.SuppressLint
 import android.app.Application
+import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -10,6 +12,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -19,11 +22,30 @@ import java.time.LocalDate
 private val json = Json { ignoreUnknownKeys = true }
 
 /** Toutes les résolutions tiennent dans un petit fichier JSON, remplacé d'un bloc à chaque changement. */
-class Store(private val path: File) {
+class Store private constructor(private val context: Context) {
+    private val path = File(context.filesDir, "resolutions.json")
     private val file = AtomicFile(path)
     private val writer = CoroutineScope(Dispatchers.IO.limitedParallelism(1))
 
-    fun load(): List<Resolution> = try {
+    /** Partagé entre l'écran et les notifications ; à ne modifier que depuis le fil principal. */
+    var all by mutableStateOf(load())
+        private set
+
+    /** Remplace tout, et reprogramme les rappels. La tâche renvoyée finit quand c'est écrit. */
+    fun change(next: List<Resolution>): Job {
+        all = next
+        Reminders.refresh(context)
+        return save(next)
+    }
+
+    companion object {
+        @SuppressLint("StaticFieldLeak") // Contexte de l'application, qui vit aussi longtemps qu'elle.
+        private var instance: Store? = null
+        fun of(context: Context): Store =
+            instance ?: Store(context.applicationContext).also { instance = it }
+    }
+
+    private fun load(): List<Resolution> = try {
         json.decodeFromString(file.readFully().decodeToString())
     } catch (_: java.io.FileNotFoundException) {
         emptyList()
@@ -34,7 +56,7 @@ class Store(private val path: File) {
         emptyList()
     }
 
-    fun save(all: List<Resolution>) {
+    private fun save(all: List<Resolution>): Job =
         writer.launch {
             val out = try { file.startWrite() } catch (e: IOException) {
                 Log.e("Store", "Sauvegarde impossible", e); return@launch
@@ -47,7 +69,6 @@ class Store(private val path: File) {
                 Log.e("Store", "Sauvegarde impossible", e)
             }
         }
-    }
 }
 
 enum class Tab { DAY, YEAR, SETTINGS }
@@ -63,10 +84,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun choose(value: Style) { style = value; settings.edit { putString("style", value.name) } }
     fun choose(value: Light) { light = value; settings.edit { putString("light", value.name) } }
 
-    private val store = Store(File(app.filesDir, "resolutions.json"))
+    private val store = Store.of(app)
+    val all get() = store.all
 
-    var all by mutableStateOf(store.load())
+    /** Heure du rappel quotidien, en minutes depuis minuit, ou null s'il est coupé. */
+    var evening by mutableStateOf(Reminders.evening(app))
         private set
+
+    fun remindEvening(value: Int?) {
+        evening = value
+        Reminders.setEvening(getApplication(), value)
+    }
+
+    init { Reminders.refresh(app) }
+
     var today: LocalDate by mutableStateOf(LocalDate.now())
         private set
 
@@ -100,10 +131,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         today = now
     }
 
-    private fun change(next: List<Resolution>) {
-        all = next
-        store.save(next)
-    }
+    private fun change(next: List<Resolution>) { store.change(next) }
 
     fun create(main: Boolean, year: Int = this.year) {
         val start = if (year < today.year) LocalDate.of(year, 1, 1) else today

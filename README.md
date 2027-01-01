@@ -10,6 +10,7 @@ Application Android pour tenir ses résolutions et ses habitudes, jour après jo
 - **Année** : le bilan de l'année en cours ou d'une autre, et l'organisation des résolutions.
 - **Résolutions** : trois principales au maximum, autant de secondaires que voulu, toutes avec des sous-résolutions.
 - **Quatre façons de suivre une sous-résolution** : certains jours de la semaine, un nombre de fois par semaine, une quantité à atteindre, ou une chose à faire une seule fois.
+- **Rappels** : une notification à l'heure choisie pour chaque résolution, avec un bouton pour la cocher, et un rappel quotidien s'il reste des choses à faire.
 - **Deux styles** : élégant, avec l'année en cadran de montre, ou jeu vidéo, avec de l'XP et des niveaux. Chacun existe en clair et en sombre.
 
 Les données restent sur le téléphone : pas de compte, et l'application ne demande pas l'accès à Internet.
@@ -41,6 +42,7 @@ Puis, avec le téléphone branché et le débogage USB activé :
 | `Model.kt` | Les données et toutes les règles : avancement, jours prévus, XP |
 | `Store.kt` | La sauvegarde en JSON et l'état de l'application |
 | `DayTab.kt`, `YearTab.kt`, `SettingsTab.kt` | Les trois onglets |
+| `Reminders.kt`, `ReminderFields.kt` | Les notifications et leurs réglages |
 | `Form.kt` | La création et la modification d'une résolution |
 | `Theme.kt`, `Dial.kt`, `Game.kt` | Les deux styles |
 

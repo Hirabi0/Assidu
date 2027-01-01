@@ -3,6 +3,7 @@ package app.resolutions
 import kotlinx.serialization.Serializable
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -41,6 +42,8 @@ data class Sub(
     val days: Set<Long> = emptySet(),
     /** Une habitude ajoutée en cours d'année n'est comptée qu'à partir de ce jour. */
     val since: Long,
+    /** Heure du rappel, en minutes depuis minuit ; null sans rappel. */
+    val reminder: Int? = null,
 )
 
 @Serializable
@@ -55,6 +58,8 @@ data class Resolution(
     /** Jours où la résolution a été tenue (LocalDate.toEpochDay). */
     val days: Set<Long> = emptySet(),
     val since: Long = 0,
+    /** Heure du rappel, quand elle n'a pas de sous-résolution. */
+    val reminder: Int? = null,
     /** Jours de la semaine où elle se coche, quand elle n'a pas de sous-résolution. */
     val weekdays: Set<Int> = EVERY_DAY,
     /** Couleur du bloc d'une résolution principale, de 0 à MAX_MAIN - 1. */
@@ -81,7 +86,7 @@ fun progress(sub: Sub, year: Int): Double = when (sub.tracking) {
 /** Une résolution sans sous-résolution se coche elle-même, les jours choisis. */
 fun daily(resolution: Resolution) = Sub(
     id = resolution.id, title = resolution.title, tracking = Tracking.DAYS, weekdays = resolution.weekdays,
-    days = resolution.days, since = resolution.since,
+    days = resolution.days, since = resolution.since, reminder = resolution.reminder,
 )
 
 /** Moyenne des sous-résolutions : elles comptent toutes autant. */
@@ -140,6 +145,31 @@ fun levelOf(points: Int): Level {
     while (left >= number * 50) { left -= number * 50; number++ }
     return Level(number, left, number * 50)
 }
+
+/** Une habitude à rappeler, avec la résolution dont elle dépend. */
+data class Reminder(val resolution: Resolution, val habit: Sub)
+
+/** Les habitudes prévues [day] et pas encore cochées. */
+fun remaining(all: List<Resolution>, day: LocalDate): List<Reminder> =
+    planOf(all, day).flatMap { plan -> plan.habits.map { Reminder(plan.resolution, it) } }
+        .filter { day.toEpochDay() !in it.habit.days }
+
+/** Prochain moment où prévenir après [now] ; [evening] est l'heure du rappel quotidien, s'il est activé. */
+fun nextReminder(all: List<Resolution>, evening: Int?, now: LocalDateTime): LocalDateTime? {
+    val timed = all.any { it.reminder != null || it.subs.any { sub -> sub.reminder != null } }
+    if (!timed && evening == null) return null
+    for (ahead in 0L..366L) {
+        val day = now.toLocalDate().plusDays(ahead)
+        val left = remaining(all, day)
+        val times = left.mapNotNull { it.habit.reminder } + listOfNotNull(evening.takeIf { left.isNotEmpty() })
+        times.map { day.atStartOfDay().plusMinutes(it.toLong()) }.filter { it > now }.minOrNull()?.let { return it }
+    }
+    return null
+}
+
+/** « 7 h 05 », « 20 h ». */
+fun clock(minutes: Int): String =
+    "${minutes / 60} h" + if (minutes % 60 == 0) "" else " " + (minutes % 60).toString().padStart(2, '0')
 
 private val dayNames = listOf("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 
